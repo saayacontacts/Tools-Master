@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tools Master – All Your Tools. One Master Platform.</title>
+    <meta
+      name="description"
+      content="Explore free browser-side online tools across PDF, image, calculator, text, and developer utilities."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#101B3D" />
+    <link rel="icon" type="image/jpeg" href="/src/assets/images/tools_master_emblem_1798292914474.jpg" />
+    <link rel="canonical" href="https://toolsmaster.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tools Master" />
+    <meta property="og:title" content="Tools Master – All Your Tools. One Master Platform." />
+    <meta
+      property="og:description"
+      content="Free, privacy-first online tools that run directly in your browser. No sign-up, no file uploads, and no paid subscriptions."
+    />
+    <meta property="og:url" content="https://toolsmaster.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tools Master – All Your Tools. One Master Platform." />
+    <meta
+      name="twitter:description"
+      content="Free, privacy-first online tools across PDF, image, calculator, text, and developer categories. Built for fast browser-side processing with zero registration."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tools-master-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Tools Master",
+        "alternateName": "Tools Master – All Your Tools. One Master Platform.",
+        "url": "https://toolsmaster.com/",
+        "description": "Free, browser-side online utility platform featuring live tools across PDF, image, calculator, text, and developer categories with zero mandatory login or server file uploads.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://toolsmaster.com/tools/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-white text-slate-900 antialiased dark:bg-[#0A1128] dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

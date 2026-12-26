@@ -1,0 +1,6 @@
+{
+  "name": "ToolSathi – Free Online Tools",
+  "description": "Free, privacy-first browser-side online tools across 10 categories including PDF, image, calculator, text, developer, SEO, writing, business, student, and social media utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
