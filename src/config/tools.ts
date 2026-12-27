@@ -293,6 +293,39 @@ const RAW_TOOLS: RawToolSeed[] = [
       { question: 'Is document inspection private?', answer: 'Yes. Metadata is parsed purely inside browser memory using PDF-lib.' },
     ],
   },
+  {
+    id: 101,
+    slug: 'scan-edit-print',
+    name: 'Scan, Edit & Print Studio',
+    category: 'pdf-tools',
+    description: 'Scan a QR code from your phone to add PDFs or images, rotate, crop, apply clean B&W scan filters, add text stamps, reorder pages, export PDF, and print directly.',
+    icon: 'Printer',
+    keywords: [
+      'scan edit print',
+      'qr scan and print',
+      'mobile scan to print',
+      'edit pdf and print',
+      'upload from phone and print',
+      'document scanner editor',
+    ],
+    phase: 2,
+    processingMode: 'local-file',
+    isPopular: true,
+    isRecent: true,
+    howTo: [
+      'Open Scan, Edit & Print Studio on your computer (or mobile device).',
+      'Click "Upload from Mobile" to generate a live QR code, scan it with your phone, and send PDFs, JPG, PNG, or WEBP files directly into the workspace—or drop files / snap a photo locally.',
+      'Select any page to rotate, flip, crop borders, apply Clean Scan (B&W) or Grayscale filters, adjust brightness/contrast, and stamp custom text overlays.',
+      'Reorder, duplicate, or delete pages, then configure paper size (A4, Letter, Legal), orientation, margins, and pages per sheet (1, 2, or 4-up).',
+      'Click "Print Now" to open your browser print dialog, or save the edited set as a print-ready PDF or PNG/JPG image.',
+    ],
+    faqs: [
+      { question: 'Can I send documents from my phone via QR code and print them immediately?', answer: 'Yes. Click "Upload from Mobile," scan the one-time QR code with your Android or iPhone camera, send PDF/JPG/PNG/WEBP files (up to 20 MB each), make edits if needed, and click "Print Now."' },
+      { question: 'Does editing or printing upload my files to a server?', answer: 'No. PDF rendering, image filtering, cropping, text overlays, PDF export, and print sheet preparation run 100% locally in your browser memory.' },
+      { question: 'Can I mix PDF pages and phone photos in one print job?', answer: 'Yes. Every imported PDF page and image becomes an editable page card inside the same queue so you can reorder, crop, enhance, and print them together.' },
+      { question: 'Which paper sizes and layouts are supported?', answer: 'A4, US Letter, and Legal paper sizes with Auto/Portrait/Landscape orientation, None/Small/Normal margins, and 1, 2, or 4 pages per printed sheet.' },
+    ],
+  },
 
   // ===================== 2. IMAGE TOOLS (Phase 3) =====================
   {
@@ -884,7 +917,7 @@ const RAW_TOOLS: RawToolSeed[] = [
     slug: 'find-and-replace-text',
     name: 'Find and Replace Text',
     category: 'text-tools',
-    description: 'Search and replace text occurrences across large documents with case-sensitivity and optional regex support.',
+    description: 'Search and replace text occurrences across large documents with case-sensitivity, whole-word matching, and optional regex support.',
     icon: 'Replace',
     keywords: ['find and replace', 'bulk text replace', 'regex replace online'],
     phase: 5,
@@ -2322,7 +2355,7 @@ const SLUGS_BY_CATEGORY = RAW_TOOLS.reduce((acc, tool) => {
 
 function buildSeoTitle(tool: RawToolSeed): string {
   const base = `${tool.name} – Free Online Tool | Tools Master`;
-  if (base.length <= 62) return base;
+  if (base.length <= 60) return base;
   const compact = `${tool.name} | Tools Master`;
   return compact;
 }

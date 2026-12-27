@@ -16,7 +16,7 @@ export function ToolCard({ tool, showCategory = true }: ToolCardProps) {
   return (
     <Link
       to={`/tools/${tool.slug}/`}
-      className="group flex h-full min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3.5 transition-colors duration-150 hover:border-navy-300 sm:p-5 dark:border-slate-800 dark:bg-[#111B2E] dark:hover:border-slate-600"
+      className={`group flex h-full min-w-0 flex-col rounded-xl border p-3.5 transition-colors duration-150 sm:p-5 ${category.cardSurfaceClass}`}
     >
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <span
@@ -38,7 +38,7 @@ export function ToolCard({ tool, showCategory = true }: ToolCardProps) {
         {tool.description}
       </p>
 
-      <div className="mt-3 flex min-w-0 items-center gap-1.5 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 sm:mt-4 sm:gap-2 sm:pt-3 sm:text-xs dark:border-slate-800/80 dark:text-slate-400">
+      <div className="mt-3 flex min-w-0 items-center gap-1.5 border-t border-slate-900/8 pt-2.5 text-[11px] text-slate-500 sm:mt-4 sm:gap-2 sm:pt-3 sm:text-xs dark:border-white/10 dark:text-slate-400">
         {showCategory && (
           <>
             <span className="truncate">{category.shortName}</span>

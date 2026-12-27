@@ -16,6 +16,7 @@ export const LIVE_TOOL_COMPONENTS: Record<string, ComponentType> = {
   'add-page-numbers-to-pdf': lazy(() => import('./pdf/AddPageNumbersTool')),
   'remove-pdf-pages': lazy(() => import('./pdf/RemovePdfPagesTool')),
   'pdf-metadata-viewer': lazy(() => import('./pdf/PdfMetadataViewerTool')),
+  'scan-edit-print': lazy(() => import('./pdf/ScanEditPrintTool')),
 
   // Phase 3 — Image Tools (10 live)
   'image-compressor': lazy(() => import('./image/ImageCompressorTool')),

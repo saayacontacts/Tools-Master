@@ -7,6 +7,7 @@ import {
   SESSION_TTL_MS,
   type TransferFileKind,
 } from './config';
+import { QR_SESSION_MAX_LINK_TTL_MS } from './inactivity';
 
 // ---------------------------------------------------------------------------
 // Cryptographic helpers (Web Crypto API — works in browsers and Node 20+)
@@ -396,9 +397,11 @@ export class DesktopSessionGuard {
   readonly token: string;
   readonly desktopSecret: string;
   readonly expiresAt: number;
+  readonly idleTimeoutMs: number;
   readonly maxFiles: number;
   readonly acceptedKinds: TransferFileKind[];
 
+  private lastActivityAt: number;
   private pairedPeerId: string | null = null;
   private consumed = false;
 
@@ -407,14 +410,19 @@ export class DesktopSessionGuard {
     token?: string;
     desktopSecret?: string;
     ttlMs?: number;
+    maxLinkTtlMs?: number;
     maxFiles?: number;
     acceptedKinds?: TransferFileKind[];
     now?: number;
   } = {}) {
+    const startNow = options.now ?? Date.now();
     this.sessionId = options.sessionId ?? generateSessionId();
     this.token = options.token ?? generateSessionToken();
     this.desktopSecret = options.desktopSecret ?? generateSessionToken();
-    this.expiresAt = (options.now ?? Date.now()) + (options.ttlMs ?? SESSION_TTL_MS);
+    this.idleTimeoutMs = options.ttlMs ?? SESSION_TTL_MS;
+    const hardCapMs = Math.max(this.idleTimeoutMs, options.maxLinkTtlMs ?? QR_SESSION_MAX_LINK_TTL_MS);
+    this.expiresAt = startNow + hardCapMs;
+    this.lastActivityAt = startNow;
     this.maxFiles = options.maxFiles ?? MAX_BATCH_FILES;
     this.acceptedKinds = options.acceptedKinds ?? [...ALL_TRANSFER_KINDS];
   }
@@ -427,8 +435,22 @@ export class DesktopSessionGuard {
     return this.consumed;
   }
 
+  recordActivity(now = Date.now()): void {
+    if (this.consumed) return;
+    if (now > this.lastActivityAt) {
+      this.lastActivityAt = now;
+    }
+  }
+
+  remainingIdleMs(now = Date.now()): number {
+    if (this.consumed) return 0;
+    const idleLeft = this.lastActivityAt + this.idleTimeoutMs - now;
+    const hardLeft = this.expiresAt - now;
+    return Math.max(0, Math.min(idleLeft, hardLeft));
+  }
+
   isExpired(now = Date.now()): boolean {
-    return now >= this.expiresAt;
+    return now >= this.expiresAt || now >= this.lastActivityAt + this.idleTimeoutMs;
   }
 
   async authorizeMobileHello(
@@ -513,6 +535,8 @@ export type ControlMessage =
   | { type: 'file-ack'; index: number; ok: boolean; error?: string }
   | { type: 'batch-end' }
   | { type: 'batch-ack'; ok: boolean; error?: string }
+  | { type: 'activity' }
+  | { type: 'keepalive'; remainingMs: number }
   | { type: 'abort'; error: string };
 
 export function parseControlMessage(raw: string): ControlMessage | null {
@@ -568,6 +592,12 @@ export function parseControlMessage(raw: string): ControlMessage | null {
               ok: msg.ok,
               error: typeof msg.error === 'string' ? msg.error : undefined,
             }
+          : null;
+      case 'activity':
+        return { type: 'activity' };
+      case 'keepalive':
+        return typeof msg.remainingMs === 'number' && Number.isFinite(msg.remainingMs)
+          ? { type: 'keepalive', remainingMs: Math.max(0, msg.remainingMs) }
           : null;
       case 'abort':
         return {

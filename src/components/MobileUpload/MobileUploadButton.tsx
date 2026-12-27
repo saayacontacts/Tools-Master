@@ -9,7 +9,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDesktopTransferSession } from '../../features/mobileTransfer/useDesktopTransferSession';
 import {
   buildFormatsSummary,
@@ -66,6 +66,22 @@ export function MobileUploadButton({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, stopSession]);
 
+  const autoOpenedRef = useRef(false);
+
+  useEffect(() => {
+    if (autoOpenedRef.current || disabled || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openQr') === '1') {
+      autoOpenedRef.current = true;
+      params.delete('openQr');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+      setOpen(true);
+      void startSession();
+    }
+  }, [disabled, startSession]);
+
   const handleOpen = () => {
     setOpen(true);
     void startSession();
@@ -81,6 +97,7 @@ export function MobileUploadButton({
       <div className="mt-3 flex flex-col items-center justify-center gap-1.5 sm:flex-row sm:gap-3">
         <button
           type="button"
+          data-qr-upload-trigger="true"
           onClick={handleOpen}
           disabled={disabled}
           className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy-900 shadow-xs transition-colors hover:border-accent-blue/60 hover:bg-blue-50/60 hover:text-accent-blue disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-accent-cyan/60 dark:hover:bg-slate-800 dark:hover:text-accent-cyan"
@@ -179,9 +196,12 @@ export function MobileUploadButton({
                   )}
 
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200">
+                    <span
+                      title="Stays active while you interact on the website. Closes after 5 minutes of inactivity."
+                      className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200"
+                    >
                       <Clock className="h-3.5 w-3.5 text-accent-blue dark:text-accent-cyan" />
-                      Expires in {formatCountdown(remainingMs)}
+                      Idle close in {formatCountdown(remainingMs)}
                     </span>
 
                     {status === 'waiting' && (

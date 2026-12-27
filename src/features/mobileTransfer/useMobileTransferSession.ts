@@ -8,7 +8,9 @@ import {
   getSupabaseSignalingClient,
   ICE_CONNECT_TIMEOUT_MS,
   isSignalingConfigured,
+  SESSION_TTL_MS,
 } from './config';
+import { attachUserActivityListeners } from './inactivity';
 import {
   computeFileSha256,
   computePeerProof,
@@ -65,6 +67,8 @@ export function useMobileTransferSession(rawHash: string) {
   const timerRef = useRef<number | null>(null);
   const iceTimeoutRef = useRef<number | null>(null);
   const ackWaiterRef = useRef<((msg: ControlMessage) => void) | null>(null);
+  const idleDeadlineRef = useRef<number>(Date.now() + SESSION_TTL_MS);
+  const lastActivitySentRef = useRef<number>(0);
   const mountedRef = useRef<boolean>(true);
   const transferDoneRef = useRef<boolean>(false);
 
@@ -139,7 +143,8 @@ export function useMobileTransferSession(rawHash: string) {
     }
 
     setParams(parsed.params);
-    setRemainingMs(Math.max(0, parsed.params.expiresAt - Date.now()));
+    idleDeadlineRef.current = Math.min(parsed.params.expiresAt, Date.now() + SESSION_TTL_MS);
+    setRemainingMs(Math.max(0, idleDeadlineRef.current - Date.now()));
 
     if (!isSignalingConfigured()) {
       setStatus('unconfigured');
@@ -195,12 +200,12 @@ export function useMobileTransferSession(rawHash: string) {
         };
 
         timerRef.current = window.setInterval(() => {
-          const left = activeParams.expiresAt - Date.now();
+          const left = Math.min(activeParams.expiresAt, idleDeadlineRef.current) - Date.now();
           if (left <= 0) {
             setRemainingMs(0);
             fail(
               'expired',
-              'This QR transfer session has expired. Please generate a new QR code on your computer.'
+              'This QR transfer session closed after 5 minutes of inactivity. Please generate a new QR code on your computer.'
             );
           } else {
             setRemainingMs(left);
@@ -236,10 +241,17 @@ export function useMobileTransferSession(rawHash: string) {
 
           if (env.type === 'session-closed') {
             if (!transferDoneRef.current) {
-              fail(
-                'error',
-                'The desktop browser closed this transfer session. Generate a new QR code to retry.'
-              );
+              if (env.reason === 'inactivity') {
+                fail(
+                  'expired',
+                  'This QR transfer session closed after 5 minutes of inactivity. Generate a new QR code to retry.'
+                );
+              } else {
+                fail(
+                  'error',
+                  'The desktop browser closed this transfer session. Generate a new QR code to retry.'
+                );
+              }
             }
             return;
           }
@@ -273,6 +285,8 @@ export function useMobileTransferSession(rawHash: string) {
                   window.clearTimeout(iceTimeoutRef.current);
                   iceTimeoutRef.current = null;
                 }
+                idleDeadlineRef.current = Math.min(activeParams.expiresAt, Date.now() + SESSION_TTL_MS);
+                setRemainingMs(Math.max(0, idleDeadlineRef.current - Date.now()));
                 setStatus('connected');
               };
 
@@ -280,6 +294,16 @@ export function useMobileTransferSession(rawHash: string) {
                 if (typeof msgEvent.data !== 'string') return;
                 const ctrl = parseControlMessage(msgEvent.data);
                 if (!ctrl) return;
+                if (ctrl.type === 'keepalive') {
+                  idleDeadlineRef.current = Math.min(activeParams.expiresAt, Date.now() + ctrl.remainingMs);
+                  setRemainingMs(Math.max(0, idleDeadlineRef.current - Date.now()));
+                  return;
+                }
+                if (ctrl.type === 'activity') {
+                  idleDeadlineRef.current = Math.min(activeParams.expiresAt, Date.now() + SESSION_TTL_MS);
+                  setRemainingMs(Math.max(0, idleDeadlineRef.current - Date.now()));
+                  return;
+                }
                 if (ctrl.type === 'abort') {
                   const waiter = ackWaiterRef.current;
                   ackWaiterRef.current = null;
@@ -394,6 +418,24 @@ export function useMobileTransferSession(rawHash: string) {
       cleanup();
     };
   }, [rawHash, attempt, cleanup]);
+
+  // Keep the paired desktop session alive while the user interacts on the phone.
+  useEffect(() => {
+    if (status !== 'connected' && status !== 'uploading') return;
+    return attachUserActivityListeners(() => {
+      const now = Date.now();
+      idleDeadlineRef.current = Math.max(
+        idleDeadlineRef.current,
+        params ? Math.min(params.expiresAt, now + SESSION_TTL_MS) : now + SESSION_TTL_MS
+      );
+      setRemainingMs(Math.max(0, idleDeadlineRef.current - now));
+      const dc = dcRef.current;
+      if (dc && dc.readyState === 'open' && now - lastActivitySentRef.current >= 5000) {
+        lastActivitySentRef.current = now;
+        dc.send(JSON.stringify({ type: 'activity' }));
+      }
+    });
+  }, [status, params]);
 
   const waitForBufferDrain = (dc: RTCDataChannel): Promise<void> => {
     if (dc.bufferedAmount < BACKPRESSURE_HIGH_WATER_MARK) {

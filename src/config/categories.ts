@@ -27,6 +27,7 @@ export interface ToolCategory {
   accentColor: string;
   accentBgLight: string;
   accentBgDark: string;
+  cardSurfaceClass: string;
   phase: number;
   toolCount: number;
   faqs: CategoryFAQ[];
@@ -43,10 +44,12 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Use free browser-side PDF tools to merge, split, compress, convert, rotate, and inspect PDF files privately without server uploads.',
     icon: 'FileText',
     accentColor: 'text-[#EF4444] dark:text-red-400',
-    accentBgLight: 'bg-red-50',
-    accentBgDark: 'dark:bg-red-950/40',
+    accentBgLight: 'bg-red-100/75',
+    accentBgDark: 'dark:bg-red-950/55',
+    cardSurfaceClass:
+      'border-red-200/70 bg-red-50/50 hover:border-red-300/90 hover:bg-red-50/85 dark:border-red-900/40 dark:bg-red-950/20 dark:hover:border-red-700/60 dark:hover:bg-red-950/30',
     phase: 2,
-    toolCount: 10,
+    toolCount: 11,
     faqs: [
       {
         question: 'Are PDF files uploaded to a server?',
@@ -68,8 +71,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Free browser-based image utilities to compress, resize, crop, convert JPG/PNG/WebP, check dimensions, and make passport photos locally.',
     icon: 'Image',
     accentColor: 'text-[#2563EB] dark:text-blue-400',
-    accentBgLight: 'bg-blue-50',
-    accentBgDark: 'dark:bg-blue-950/45',
+    accentBgLight: 'bg-blue-100/75',
+    accentBgDark: 'dark:bg-blue-950/55',
+    cardSurfaceClass:
+      'border-blue-200/70 bg-blue-50/50 hover:border-blue-300/90 hover:bg-blue-50/85 dark:border-blue-900/40 dark:bg-blue-950/20 dark:hover:border-blue-700/60 dark:hover:bg-blue-950/30',
     phase: 3,
     toolCount: 10,
     faqs: [
@@ -93,8 +98,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Run accurate calculations for age, percentages, GST, EMI, interest, date differences, BMI, salary breakdowns, and discounts right in your browser.',
     icon: 'Calculator',
     accentColor: 'text-[#16A34A] dark:text-green-400',
-    accentBgLight: 'bg-green-50',
-    accentBgDark: 'dark:bg-green-950/45',
+    accentBgLight: 'bg-green-100/75',
+    accentBgDark: 'dark:bg-green-950/55',
+    cardSurfaceClass:
+      'border-green-200/70 bg-green-50/50 hover:border-green-300/90 hover:bg-green-50/85 dark:border-green-900/40 dark:bg-green-950/20 dark:hover:border-green-700/60 dark:hover:bg-green-950/30',
     phase: 4,
     toolCount: 10,
     faqs: [
@@ -118,8 +125,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Clean, analyze, transform, and compare text with free browser-side utilities including word count, case converter, diff checker, and lorem ipsum.',
     icon: 'Type',
     accentColor: 'text-[#0891B2] dark:text-[#06B6D4]',
-    accentBgLight: 'bg-cyan-50',
-    accentBgDark: 'dark:bg-cyan-950/45',
+    accentBgLight: 'bg-cyan-100/75',
+    accentBgDark: 'dark:bg-cyan-950/55',
+    cardSurfaceClass:
+      'border-cyan-200/70 bg-cyan-50/50 hover:border-cyan-300/90 hover:bg-cyan-50/85 dark:border-cyan-900/40 dark:bg-cyan-950/20 dark:hover:border-cyan-700/60 dark:hover:bg-cyan-950/30',
     phase: 5,
     toolCount: 10,
     faqs: [
@@ -143,8 +152,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Essential browser-side developer utilities for formatting JSON, minifying CSS/JS, encoding Base64 and URLs, and generating UUIDs privately.',
     icon: 'Code2',
     accentColor: 'text-[#7C3AED] dark:text-violet-400',
-    accentBgLight: 'bg-violet-50',
-    accentBgDark: 'dark:bg-violet-950/45',
+    accentBgLight: 'bg-violet-100/75',
+    accentBgDark: 'dark:bg-violet-950/55',
+    cardSurfaceClass:
+      'border-violet-200/70 bg-violet-50/50 hover:border-violet-300/90 hover:bg-violet-50/85 dark:border-violet-900/40 dark:bg-violet-950/20 dark:hover:border-violet-700/60 dark:hover:bg-violet-950/30',
     phase: 5,
     toolCount: 10,
     faqs: [
@@ -168,8 +179,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Build technical SEO assets including meta tags, robots.txt, XML sitemaps, Open Graph tags, Schema JSON-LD, slugs, and SERP previews for free.',
     icon: 'SearchCheck',
     accentColor: 'text-sky-700 dark:text-sky-300',
-    accentBgLight: 'bg-sky-50',
-    accentBgDark: 'dark:bg-sky-950/50',
+    accentBgLight: 'bg-sky-100/75',
+    accentBgDark: 'dark:bg-sky-950/55',
+    cardSurfaceClass:
+      'border-sky-200/70 bg-sky-50/50 hover:border-sky-300/90 hover:bg-sky-50/85 dark:border-sky-900/40 dark:bg-sky-950/20 dark:hover:border-sky-700/60 dark:hover:bg-sky-950/30',
     phase: 6,
     toolCount: 10,
     faqs: [
@@ -193,8 +206,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Free productivity tools including resume builder, email and cover letter templates, daily planner, to-do list, notes organizer, and typing speed test.',
     icon: 'PenTool',
     accentColor: 'text-amber-700 dark:text-amber-300',
-    accentBgLight: 'bg-amber-50',
-    accentBgDark: 'dark:bg-amber-950/50',
+    accentBgLight: 'bg-amber-100/75',
+    accentBgDark: 'dark:bg-amber-950/55',
+    cardSurfaceClass:
+      'border-amber-200/70 bg-amber-50/50 hover:border-amber-300/90 hover:bg-amber-50/85 dark:border-amber-900/40 dark:bg-amber-950/20 dark:hover:border-amber-700/60 dark:hover:bg-amber-950/30',
     phase: 6,
     toolCount: 10,
     faqs: [
@@ -218,8 +233,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Generate invoices, quotations, QR codes, barcodes, and run profit margin, markup, break-even, and inventory calculations free in your browser.',
     icon: 'Briefcase',
     accentColor: 'text-navy-700 dark:text-navy-200',
-    accentBgLight: 'bg-navy-50',
-    accentBgDark: 'dark:bg-navy-900/60',
+    accentBgLight: 'bg-navy-100/75',
+    accentBgDark: 'dark:bg-navy-900/70',
+    cardSurfaceClass:
+      'border-navy-200/70 bg-navy-50/50 hover:border-navy-300/90 hover:bg-navy-50/85 dark:border-navy-800/60 dark:bg-navy-950/35 dark:hover:border-navy-700/70 dark:hover:bg-navy-900/45',
     phase: 7,
     toolCount: 10,
     faqs: [
@@ -243,8 +260,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Free study utilities including GPA and CGPA calculators, grade converters, study timetable maker, flashcard builder, quiz scorer, and Pomodoro timer.',
     icon: 'GraduationCap',
     accentColor: 'text-teal-700 dark:text-teal-300',
-    accentBgLight: 'bg-teal-50',
-    accentBgDark: 'dark:bg-teal-950/50',
+    accentBgLight: 'bg-teal-100/75',
+    accentBgDark: 'dark:bg-teal-950/55',
+    cardSurfaceClass:
+      'border-teal-200/70 bg-teal-50/50 hover:border-teal-300/90 hover:bg-teal-50/85 dark:border-teal-900/40 dark:bg-teal-950/20 dark:hover:border-teal-700/60 dark:hover:bg-teal-950/30',
     phase: 7,
     toolCount: 10,
     faqs: [
@@ -268,8 +287,10 @@ export const CATEGORIES: ToolCategory[] = [
     seoDescription: 'Format YouTube titles, resize thumbnails and Instagram posts, check character limits, organize hashtags, and generate WhatsApp links free online.',
     icon: 'Share2',
     accentColor: 'text-fuchsia-700 dark:text-fuchsia-300',
-    accentBgLight: 'bg-fuchsia-50',
-    accentBgDark: 'dark:bg-fuchsia-950/50',
+    accentBgLight: 'bg-fuchsia-100/75',
+    accentBgDark: 'dark:bg-fuchsia-950/55',
+    cardSurfaceClass:
+      'border-fuchsia-200/70 bg-fuchsia-50/50 hover:border-fuchsia-300/90 hover:bg-fuchsia-50/85 dark:border-fuchsia-900/40 dark:bg-fuchsia-950/20 dark:hover:border-fuchsia-700/60 dark:hover:bg-fuchsia-950/30',
     phase: 8,
     toolCount: 10,
     faqs: [

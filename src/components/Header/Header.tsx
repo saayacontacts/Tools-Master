@@ -1,4 +1,4 @@
-import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, Menu, Moon, Printer, QrCode, Sun, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LIVE_CATEGORIES } from '../../config/categories';
@@ -16,32 +16,31 @@ export function BrandLogo({ variant = 'header' }: { variant?: 'header' | 'footer
   return (
     <span
       className={`inline-flex shrink-0 ${
-        isFooter ? 'flex-col items-start gap-3' : 'items-center gap-3 whitespace-nowrap'
+        isFooter ? 'flex-col items-start gap-3' : 'items-center gap-2.5 sm:gap-3 whitespace-nowrap'
       }`}
     >
       <span
-        className={`flex shrink-0 items-center justify-center overflow-hidden bg-transparent dark:rounded-2xl dark:bg-white ${
-          isFooter ? 'h-24 w-24' : 'h-14 w-14 sm:h-[72px] sm:w-[72px]'
+        className={`flex shrink-0 items-center justify-center bg-transparent ${
+          isFooter ? 'h-24 w-24' : 'h-12 w-12 sm:h-[68px] sm:w-[68px]'
         }`}
       >
         <img
-          src="/src/assets/images/tools_master_emblem_1798292914474.jpg"
+          src="/assets/tools-master-emblem.png"
           alt="Tools Master logo"
-          referrerPolicy="no-referrer"
-          className="h-full w-full scale-110 object-contain mix-blend-multiply dark:mix-blend-normal"
+          className="h-full w-full object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
         />
       </span>
       <span className="flex flex-col leading-none">
         <span
           className={`font-display font-extrabold tracking-tight ${
-            isFooter ? 'text-2xl' : 'text-xl sm:text-2xl'
+            isFooter ? 'text-2xl' : 'text-lg sm:text-2xl'
           }`}
         >
-          <span className="text-navy-900 dark:text-white">TOOLS</span>{' '}
-          <span className="text-accent-blue dark:text-accent-cyan">MASTER</span>
+          <span className="text-white">TOOLS</span>{' '}
+          <span className="text-cyan-300">MASTER</span>
         </span>
         <span
-          className={`mt-1 font-medium tracking-wide text-slate-500 dark:text-slate-400 ${
+          className={`mt-1 font-medium tracking-wide text-blue-100/80 ${
             isFooter ? 'block text-xs' : 'hidden text-[11px] sm:block sm:text-xs'
           }`}
         >
@@ -84,15 +83,15 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
   }, []);
 
   const navLinkClass = (active: boolean) =>
-    `whitespace-nowrap shrink-0 text-[15px] lg:text-base font-semibold transition-colors duration-150 ${
+    `whitespace-nowrap shrink-0 text-[15px] lg:text-base font-semibold transition-colors duration-150 focus-visible:outline-cyan-300 ${
       active
-        ? 'text-accent-blue dark:text-blue-400'
-        : 'text-slate-700 hover:text-navy-900 dark:text-slate-200 dark:hover:text-white'
+        ? 'text-cyan-300'
+        : 'text-blue-100/90 hover:text-white'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-[#0A1128]/95">
-      <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-blue-400/20 bg-gradient-to-r from-[#0B1C47]/95 via-[#0E265E]/95 to-[#0B1C47]/95 backdrop-blur-md dark:border-slate-800 dark:from-[#070E22]/95 dark:via-[#091430]/95 dark:to-[#070E22]/95">
+      <div className="mx-auto flex h-16 sm:h-24 max-w-7xl items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           aria-label="Tools Master Home"
@@ -101,7 +100,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 xl:gap-7">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-4 xl:gap-6">
           <Link to="/" className={navLinkClass(location.pathname === '/')}>
             Home
           </Link>
@@ -168,14 +167,33 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             )}
           </div>
 
-          <Link to="/popular/" className={navLinkClass(location.pathname === '/popular/')}>
-            Popular Tools
+          <Link
+            to="/qr-drop/"
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-[15px] font-bold transition-all duration-150 focus-visible:outline-cyan-300 ${
+              location.pathname.startsWith('/qr-drop')
+                ? 'bg-white text-navy-950 shadow-[0_0_18px_rgba(103,232,249,0.45)] ring-2 ring-cyan-300'
+                : 'bg-cyan-400 text-navy-950 shadow-[0_0_16px_rgba(34,211,238,0.32)] ring-1 ring-cyan-200/60 hover:bg-cyan-300'
+            }`}
+          >
+            <QrCode aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span>QR Drop</span>
           </Link>
-          <Link to="/about/" className={navLinkClass(location.pathname === '/about/')}>
-            About
+
+          <Link
+            to="/qr-mobile-print/"
+            title="QR Mobile Print"
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-[15px] font-bold transition-all duration-150 focus-visible:outline-cyan-300 ${
+              location.pathname.startsWith('/qr-mobile-print')
+                ? 'bg-white text-navy-950 shadow-[0_0_18px_rgba(103,232,249,0.45)] ring-2 ring-cyan-300'
+                : 'border border-cyan-300/45 bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <Printer aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan-300" />
+            <span>QR Print</span>
           </Link>
-          <Link to="/contact/" className={navLinkClass(location.pathname === '/contact/')}>
-            Contact
+
+          <Link to="/blog/" className={navLinkClass(location.pathname.startsWith('/blog'))}>
+            Blog
           </Link>
         </nav>
 
@@ -185,7 +203,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-white/20 bg-white/5 text-blue-100 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-cyan-300"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -195,7 +213,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             onClick={() => setMobileOpen((open) => !open)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/5 text-blue-100 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-cyan-300 lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -203,7 +221,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white lg:hidden dark:border-slate-800 dark:bg-[#0A1128]">
+        <div className="border-t border-white/15 bg-[#0E2356] lg:hidden dark:border-slate-800 dark:bg-[#070E22]">
           <nav
             aria-label="Mobile navigation"
             className="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6"
@@ -211,22 +229,32 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             {[
               { label: 'Home', to: '/' },
               { label: 'All Tools', to: '/tools/' },
-              { label: 'Popular Tools', to: '/popular/' },
               { label: 'Categories', to: '/categories/' },
-              { label: 'About', to: '/about/' },
-              { label: 'Contact', to: '/contact/' },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {item.label}
-              </Link>
-            ))}
+              { label: 'QR Drop', to: '/qr-drop/' },
+              { label: 'QR Mobile Print', to: '/qr-mobile-print/' },
+              { label: 'Blog', to: '/blog/' },
+            ].map((item) => {
+              const active =
+                item.to === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.to.replace(/\/$/, ''));
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-cyan-300 ${
+                    active
+                      ? 'bg-white/10 text-cyan-300'
+                      : 'text-blue-50 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
 
-            <div className="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
-              <p className="px-3 pb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="pt-3 mt-2 border-t border-white/15 dark:border-slate-800">
+              <p className="px-3 pb-2 text-xs font-semibold text-cyan-300/90">
                 Browse Categories
               </p>
               <div className="grid grid-cols-2 gap-1">
@@ -234,7 +262,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
                   <Link
                     key={category.slug}
                     to={`/categories/${category.slug}/`}
-                    className="flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    className="flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-blue-100/85 hover:bg-white/10 hover:text-white focus-visible:outline-cyan-300"
                   >
                     {category.shortName}
                   </Link>

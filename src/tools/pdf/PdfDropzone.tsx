@@ -11,6 +11,8 @@ interface PdfDropzoneProps {
   enableMobileUpload?: boolean;
   mobileToolLabel?: string;
   onFilesSelected: (files: File[]) => void;
+  /** Optional explicit source callback ('direct' for computer upload/drop, 'qr' for mobile QR transfer). */
+  onFilesSelectedWithSource?: (files: File[], uploadSource: 'direct' | 'qr') => void;
 }
 
 export function PdfDropzone({
@@ -22,13 +24,21 @@ export function PdfDropzone({
   enableMobileUpload = true,
   mobileToolLabel,
   onFilesSelected,
+  onFilesSelectedWithSource,
 }: PdfDropzoneProps) {
   const inputId = useId();
   const [dragging, setDragging] = useState(false);
 
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    onFilesSelected(Array.from(fileList));
+    const files = Array.from(fileList);
+    onFilesSelectedWithSource?.(files, 'direct');
+    onFilesSelected(files);
+  };
+
+  const handleQrFiles = (files: File[]) => {
+    onFilesSelectedWithSource?.(files, 'qr');
+    onFilesSelected(files);
   };
 
   return (
@@ -47,7 +57,7 @@ export function PdfDropzone({
           setDragging(false);
           if (!disabled) handleFiles(e.dataTransfer.files);
         }}
-        className={`relative rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+        className={`relative rounded-xl border-2 border-dashed px-4 py-7 sm:px-6 sm:py-10 text-center transition-colors ${
           dragging
             ? 'border-accent-blue bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/30'
             : 'border-slate-300 bg-slate-50/70 hover:border-navy-400 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-500'
@@ -77,7 +87,7 @@ export function PdfDropzone({
         <div className="mt-5">
           <label
             htmlFor={inputId}
-            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg bg-navy-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="inline-flex min-h-[44px] w-full sm:w-auto cursor-pointer items-center justify-center rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-800 dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             Choose {multiple ? 'Files' : 'File'}
           </label>
@@ -90,7 +100,7 @@ export function PdfDropzone({
           multiple={multiple}
           toolLabel={mobileToolLabel || label}
           disabled={disabled}
-          onFilesReceived={onFilesSelected}
+          onFilesReceived={handleQrFiles}
         />
       )}
     </div>

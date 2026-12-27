@@ -14,7 +14,7 @@ export function PopularToolsPage() {
     '@type': 'CollectionPage',
     name: 'Popular Online Tools – Tools Master',
     description:
-      'Most-used browser-side utilities including Merge PDF, Image Compressor, GST Calculator, JSON Formatter, Resume Builder, and QR Code Generator.',
+      'Most-used browser-side utilities including PDF editors, image compressors, calculators, text utilities, and developer tools.',
     url: getCanonicalUrl('/popular/'),
   };
 
@@ -22,7 +22,7 @@ export function PopularToolsPage() {
     <>
       <SEOHead
         title="Popular Free Online Tools – Most Used Utilities | Tools Master"
-        description="Explore the most requested online tools on Tools Master including PDF editors, image compressors, calculators, JSON tools, resume builder, and QR code generator."
+        description="Explore the most requested live online tools on Tools Master including PDF editors, image compressors, calculators, text utilities, and developer tools."
         path="/popular/"
         structuredData={structuredData}
       />
@@ -49,7 +49,7 @@ export function PopularToolsPage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {popular.map((tool) => (
             <ToolCard key={tool.slug} tool={tool} />
           ))}

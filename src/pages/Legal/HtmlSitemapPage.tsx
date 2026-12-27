@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PUBLISHED_POSTS } from '../../blog';
 import { Breadcrumb } from '../../components/Breadcrumb/Breadcrumb';
 import { SEOHead } from '../../components/SEO/SEOHead';
 import { LIVE_CATEGORIES } from '../../config/categories';
@@ -42,6 +43,8 @@ export function HtmlSitemapPage() {
               { label: 'All Tools', to: '/tools/' },
               { label: 'All Categories', to: '/categories/' },
               { label: 'Popular Tools', to: '/popular/' },
+              { label: 'QR Drop', to: '/qr-drop/' },
+              { label: 'Blog', to: '/blog/' },
               ...siteConfig.legalLinks,
             ].map((item) => (
               <li key={item.to}>
@@ -87,6 +90,29 @@ export function HtmlSitemapPage() {
               </div>
             );
           })}
+        </section>
+
+        <section className="mt-12 border-t border-slate-200 pt-8 dark:border-slate-800">
+          <h2 className="font-display text-lg font-bold text-navy-900 dark:text-white">
+            <Link
+              to="/blog/"
+              className="hover:text-accent-blue hover:underline underline-offset-2 dark:hover:text-blue-400"
+            >
+              Blog Guides
+            </Link>
+          </h2>
+          <ul className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {PUBLISHED_POSTS.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  to={`/blog/${post.slug}/`}
+                  className="text-slate-700 hover:text-accent-blue hover:underline underline-offset-2 dark:text-slate-300 dark:hover:text-blue-400"
+                >
+                  {post.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </>

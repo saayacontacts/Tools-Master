@@ -99,11 +99,11 @@ export function ToolSearch({
         <div className="relative flex items-center">
           <Search
             aria-hidden="true"
-            className={`pointer-events-none absolute left-4 ${
+            className={`pointer-events-none absolute left-3.5 sm:left-4 ${
               prominent
                 ? 'text-accent-blue dark:text-accent-cyan'
                 : 'text-slate-400 dark:text-slate-500'
-            } ${size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'}`}
+            } ${size === 'lg' ? 'h-4 w-4 sm:h-5 sm:w-5' : 'h-4 w-4'}`}
           />
           <input
             id={inputId}
@@ -117,31 +117,33 @@ export function ToolSearch({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             autoComplete="off"
-            className={`${heightClass} w-full rounded-xl bg-white pl-12 pr-28 text-slate-900 transition-all focus:outline-none dark:bg-slate-900 dark:text-slate-100 ${
+            className={`${heightClass} w-full rounded-xl bg-white pl-10 sm:pl-12 ${
+              query ? 'pr-[116px] sm:pr-32' : 'pr-[82px] sm:pr-28'
+            } text-slate-900 transition-all focus:outline-none dark:bg-slate-900 dark:text-slate-100 ${
               prominent
                 ? 'border-2 border-accent-blue/35 font-medium shadow-md shadow-blue-950/5 ring-4 ring-blue-50 placeholder:text-slate-500 focus:border-accent-blue focus:ring-blue-100 dark:border-blue-500/45 dark:shadow-none dark:ring-blue-950/40 dark:placeholder:text-slate-400 dark:focus:border-accent-cyan'
                 : 'border border-slate-300 shadow-sm placeholder:text-slate-400 focus:border-accent-blue dark:border-slate-700 dark:placeholder:text-slate-500 dark:focus:border-blue-500'
             }`}
           />
 
-          <div className="absolute right-2 flex items-center gap-1">
+          <div className="absolute right-1.5 sm:right-2 flex items-center gap-0.5 sm:gap-1">
             {query && (
               <button
                 type="button"
                 onClick={() => handleChange('')}
                 aria-label="Clear search"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
             <button
               type="submit"
-              className={`whitespace-nowrap rounded-lg font-medium text-white transition-colors ${
+              className={`min-h-[38px] whitespace-nowrap rounded-lg font-medium text-white transition-colors ${
                 prominent
                   ? 'bg-accent-blue hover:bg-navy-600 shadow-sm dark:bg-accent-blue dark:hover:bg-blue-500'
                   : 'bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 dark:hover:bg-blue-500'
-              } ${size === 'lg' ? 'px-4 py-2 text-sm' : 'px-3 py-1.5 text-xs'}`}
+              } ${size === 'lg' ? 'px-3 py-2 text-xs sm:px-4 sm:text-sm' : 'px-3 py-1.5 text-xs'}`}
             >
               Search
             </button>
@@ -157,7 +159,7 @@ export function ToolSearch({
         >
           {matches.length > 0 ? (
             <>
-              <ul className="max-h-[380px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+              <ul className="max-h-[55vh] sm:max-h-[380px] divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-800">
                 {matches.map((tool, index) => {
                   const category = CATEGORY_MAP[tool.category];
                   const Icon = getToolIcon(tool.icon);

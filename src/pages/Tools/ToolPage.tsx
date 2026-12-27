@@ -3,10 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../components/Breadcrumb/Breadcrumb';
 import { FAQAccordion } from '../../components/FAQ/FAQAccordion';
 import { SEOHead } from '../../components/SEO/SEOHead';
+import { SocialShareBar } from '../../components/SocialShare/SocialShareBar';
 import { ToolCard } from '../../components/ToolCard/ToolCard';
 import { CATEGORY_MAP } from '../../config/categories';
 import { getCanonicalUrl } from '../../config/site';
 import { getLiveRelatedTools, getToolBySlug } from '../../config/tools';
+import { supportsQrUpload } from '../../features/mobileTransfer/supportedTools';
+import { ToolQrPromoBanner } from '../../components/MobileUpload/ToolQrPromoBanner';
 import { LIVE_TOOL_COMPONENTS } from '../../tools';
 import { getToolIcon } from '../../utils/iconMap';
 import { NotFoundPage } from '../Legal/NotFoundPage';
@@ -26,45 +29,20 @@ export function ToolPage() {
   const Icon = getToolIcon(tool.icon);
   const toolPath = `/tools/${tool.slug}/`;
 
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: tool.name,
-      url: getCanonicalUrl(toolPath),
-      description: tool.description,
-      applicationCategory: category.name,
-      operatingSystem: 'All',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.name,
+    url: getCanonicalUrl(toolPath),
+    description: tool.description,
+    applicationCategory: category.name,
+    operatingSystem: 'All',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: getCanonicalUrl('/') },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: category.name,
-          item: getCanonicalUrl(`/categories/${category.slug}/`),
-        },
-        { '@type': 'ListItem', position: 3, name: tool.name, item: getCanonicalUrl(toolPath) },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: tool.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-      })),
-    },
-  ];
+  };
 
   return (
     <>
@@ -72,6 +50,7 @@ export function ToolPage() {
         title={tool.seoTitle}
         description={tool.seoDescription}
         path={toolPath}
+        ogImageAlt={`${tool.name} – Free Online Tool | Tools Master`}
         structuredData={structuredData}
       />
 
@@ -101,6 +80,15 @@ export function ToolPage() {
               </p>
             </div>
           </div>
+          <div className="flex shrink-0 items-center self-start sm:pt-1">
+            <SocialShareBar
+              variant="compact"
+              url={getCanonicalUrl(toolPath)}
+              title={tool.seoTitle}
+              description={tool.description}
+              heading={`Share ${tool.name}`}
+            />
+          </div>
         </div>
 
         {/* Main 2-column content + desktop sidebar */}
@@ -109,8 +97,11 @@ export function ToolPage() {
             {/* Tool Workspace Slot */}
             <section
               aria-label={`${tool.name} workspace`}
-              className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#111B2E]"
+              className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 dark:border-slate-800 dark:bg-[#111B2E]"
             >
+              {supportsQrUpload(tool.slug) && (
+                <ToolQrPromoBanner toolSlug={tool.slug} toolName={tool.name} />
+              )}
               <Suspense
                 fallback={
                   <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -121,6 +112,15 @@ export function ToolPage() {
                 <LiveComponent />
               </Suspense>
             </section>
+
+            {/* Social Share Bar */}
+            <SocialShareBar
+              variant="bar"
+              url={getCanonicalUrl(toolPath)}
+              title={`${tool.name} – Free Online Tool | Tools Master`}
+              description={tool.description}
+              heading="Share this tool"
+            />
 
             {/* How to Use */}
             <section>
@@ -183,7 +183,7 @@ export function ToolPage() {
           <h2 className="font-display text-xl font-bold text-navy-900 dark:text-white">
             More Tools You Might Need
           </h2>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {relatedTools.slice(0, 3).map((rel) => (
               <ToolCard key={rel.slug} tool={rel} />
             ))}

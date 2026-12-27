@@ -1,8 +1,13 @@
 export interface SiteConfig {
   name: string;
+  ogSiteName: string;
   tagline: string;
   description: string;
   url: string;
+  ogImagePath: string;
+  ogImageWidth: number;
+  ogImageHeight: number;
+  ogImageAlt: string;
   contactEmail: string;
   locale: string;
   copyrightYear: number;
@@ -25,10 +30,15 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: 'Tools Master',
+  ogSiteName: 'ToolSathi',
   tagline: 'All Your Tools. One Master Platform.',
   description:
     'Tools Master is a privacy-first collection of free online tools designed to run locally in your browser with no sign-up or server uploads.',
-  url: 'https://toolsmaster.com',
+  url: 'https://toolsmaster.ai.studio',
+  ogImagePath: '/assets/og/tools-master-og.jpg',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: 'Tools Master – Free browser-side online tools',
   contactEmail: 'contact@toolsmaster.com',
   locale: 'en_US',
   copyrightYear: 2026,
@@ -55,13 +65,17 @@ export const siteConfig: SiteConfig = {
   ],
 };
 
+function normalizeRoutePath(path: string): string {
+  const [pathnameOnly] = path.split(/[?#]/);
+  const withLeadingSlash = pathnameOnly.startsWith('/') ? pathnameOnly : `/${pathnameOnly}`;
+  if (withLeadingSlash === '/') return '/';
+  // Preserve direct file paths (e.g. .jpg, .svg, .xml) without adding a trailing slash.
+  if (/\.[a-zA-Z0-9]+$/.test(withLeadingSlash)) return withLeadingSlash;
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
+}
+
 export function getCanonicalUrl(path: string): string {
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  if (typeof window !== 'undefined' && window.location.origin) {
-    const isLocalhost =
-      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const base = isLocalhost ? siteConfig.url : window.location.origin;
-    return `${base.replace(/\/$/, '')}${cleanPath}`;
-  }
-  return `${siteConfig.url.replace(/\/$/, '')}${cleanPath}`;
+  const base = siteConfig.url.replace(/\/+$/, '');
+  const normalizedPath = normalizeRoutePath(path);
+  return `${base}${normalizedPath}`;
 }

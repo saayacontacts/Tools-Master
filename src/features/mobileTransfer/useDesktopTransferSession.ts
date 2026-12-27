@@ -11,6 +11,7 @@ import {
   SESSION_TTL_MS,
   type TransferFileKind,
 } from './config';
+import { attachUserActivityListeners } from './inactivity';
 import {
   buildMobileUploadUrl,
   computeDesktopProof,
@@ -23,6 +24,7 @@ import {
   validateMagicBytes,
   validateTransferFileMetadata,
 } from './protocol';
+import { trackQrEvent, type QrAnalyticsParams } from '../../utils/analytics';
 
 export type DesktopSessionStatus =
   | 'idle'
@@ -86,6 +88,8 @@ export function useDesktopTransferSession({
   const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
   const remoteDescSetRef = useRef<boolean>(false);
   const mountedRef = useRef<boolean>(true);
+  const lastKeepaliveSentRef = useRef<number>(0);
+  const lastChunkActivityRef = useRef<number>(0);
   const onFilesReceivedRef = useRef(onFilesReceived);
   onFilesReceivedRef.current = onFilesReceived;
 
@@ -100,7 +104,7 @@ export function useDesktopTransferSession({
     }
   }, []);
 
-  const teardownConnections = useCallback((notifyPeer = false) => {
+  const teardownConnections = useCallback((notifyPeer = false, reason?: string) => {
     clearTimers();
 
     const dc = dcRef.current;
@@ -143,6 +147,7 @@ export function useDesktopTransferSession({
           type: 'session-closed',
           sessionId: guard.sessionId,
           peerId: guard.activePeerId,
+          ...(reason ? { reason } : {}),
         };
         void channel.send({ type: 'broadcast', event: 'signal', payload: closedMsg });
       }
@@ -182,6 +187,7 @@ export function useDesktopTransferSession({
     setMobileUrl('');
 
     if (!isSignalingConfigured()) {
+      trackQrEvent('qr_file_upload_failed', { reason: 'unconfigured' });
       setStatus('unconfigured');
       setErrorMessage(
         'Mobile QR transfer requires Supabase Realtime signaling credentials (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY). No files are ever stored in Supabase.'
@@ -254,8 +260,12 @@ export function useDesktopTransferSession({
         });
       };
 
-      const failSession = (message: string) => {
+      const failSession = (
+        message: string,
+        reason: NonNullable<QrAnalyticsParams['reason']> = 'unknown'
+      ) => {
         if (!mountedRef.current || guardRef.current !== guard) return;
+        trackQrEvent('qr_file_upload_failed', { reason });
         completedFiles.length = 0;
         currentFile = null;
         teardownConnections(false);
@@ -264,14 +274,38 @@ export function useDesktopTransferSession({
         setStatus('error');
       };
 
+      const recordActivity = (notifyMobile = false) => {
+        if (guard.isConsumed || guard.isExpired()) return;
+        const now = Date.now();
+        guard.recordActivity(now);
+        const left = guard.remainingIdleMs(now);
+        setRemainingMs(left);
+        if (notifyMobile && now - lastKeepaliveSentRef.current >= 3000) {
+          lastKeepaliveSentRef.current = now;
+          sendControl({ type: 'keepalive', remainingMs: left });
+        }
+      };
+
       const handleControlMessage = async (msg: ControlMessage) => {
         if (guard.isExpired()) {
-          sendControl({ type: 'abort', error: 'Session expired.' });
-          teardownConnections(false);
+          trackQrEvent('qr_file_upload_failed', { reason: 'expired' });
+          sendControl({ type: 'abort', error: 'Session closed after 5 minutes of inactivity.' });
+          teardownConnections(true, 'inactivity');
           setStatus('expired');
-          setErrorMessage('The 5-minute transfer session expired. Generate a new QR code to retry.');
+          setErrorMessage('Session closed after 5 minutes of inactivity. Generate a new QR code to retry.');
           return;
         }
+
+        if (msg.type === 'activity') {
+          recordActivity(true);
+          return;
+        }
+
+        if (msg.type === 'keepalive') {
+          return;
+        }
+
+        recordActivity(false);
 
         if (msg.type === 'batch-start') {
           if (msg.fileCount > guard.maxFiles) {
@@ -401,6 +435,7 @@ export function useDesktopTransferSession({
           sendControl({ type: 'batch-ack', ok: true });
 
           // Hand off File objects directly to the tool's existing upload handler.
+          trackQrEvent('qr_file_upload_success', { file_count: delivered.length });
           onFilesReceivedRef.current(delivered);
           setReceivedFileNames(names);
           setProgress(null);
@@ -416,7 +451,10 @@ export function useDesktopTransferSession({
         }
 
         if (msg.type === 'abort') {
-          failSession(msg.error || 'Transfer was cancelled by the mobile device.');
+          failSession(
+            msg.error || 'Transfer was cancelled by the mobile device.',
+            'validation_or_transfer'
+          );
         }
       };
 
@@ -442,6 +480,7 @@ export function useDesktopTransferSession({
             window.clearTimeout(iceTimeoutRef.current);
             iceTimeoutRef.current = null;
           }
+          trackQrEvent('qr_mobile_scan_connected', { source: 'webrtc_datachannel' });
           setStatus('connected');
         };
 
@@ -453,6 +492,11 @@ export function useDesktopTransferSession({
             return;
           }
           if (event.data instanceof ArrayBuffer && currentFile) {
+            const now = Date.now();
+            if (now - lastChunkActivityRef.current >= 1000) {
+              lastChunkActivityRef.current = now;
+              recordActivity(false);
+            }
             const chunk = new Uint8Array(event.data);
             if (
               currentFile.receivedBytes + chunk.byteLength > currentFile.expectedSize ||
@@ -463,7 +507,10 @@ export function useDesktopTransferSession({
                 type: 'abort',
                 error: 'Incoming data exceeded declared file size.',
               });
-              failSession('Transfer rejected: incoming data exceeded maximum allowed size.');
+              failSession(
+                'Transfer rejected: incoming data exceeded maximum allowed size.',
+                'validation_or_transfer'
+              );
               return;
             }
             currentFile.chunks.push(chunk);
@@ -485,14 +532,20 @@ export function useDesktopTransferSession({
         dc.onclose = () => {
           if (!mountedRef.current || guardRef.current !== guard) return;
           if (!guard.isConsumed && currentFile) {
-            failSession('Connection closed before the file finished transferring. Please retry.');
+            failSession(
+              'Connection closed before the file finished transferring. Please retry.',
+              'webrtc_timeout_or_network'
+            );
           }
         };
 
         dc.onerror = () => {
           if (!mountedRef.current || guardRef.current !== guard) return;
           if (!guard.isConsumed) {
-            failSession('Direct peer-to-peer connection encountered an error. Please retry.');
+            failSession(
+              'Direct peer-to-peer connection encountered an error. Please retry.',
+              'webrtc_timeout_or_network'
+            );
           }
         };
 
@@ -511,7 +564,8 @@ export function useDesktopTransferSession({
           if (!mountedRef.current || guardRef.current !== guard || guard.isConsumed) return;
           if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
             failSession(
-              'Direct peer-to-peer connection failed (possibly blocked by a strict network or firewall). No file was uploaded to any server.'
+              'Direct peer-to-peer connection failed (possibly blocked by a strict network or firewall). No file was uploaded to any server.',
+              'webrtc_timeout_or_network'
             );
           }
         };
@@ -520,7 +574,8 @@ export function useDesktopTransferSession({
           if (!mountedRef.current || guardRef.current !== guard || guard.isConsumed) return;
           if (!dcRef.current || dcRef.current.readyState !== 'open') {
             failSession(
-              'Could not establish a direct WebRTC connection between your phone and computer. Restrictive Wi-Fi/mobile networks may block peer-to-peer transfers.'
+              'Could not establish a direct WebRTC connection between your phone and computer. Restrictive Wi-Fi/mobile networks may block peer-to-peer transfers.',
+              'webrtc_timeout_or_network'
             );
           }
         }, ICE_CONNECT_TIMEOUT_MS);
@@ -617,32 +672,95 @@ export function useDesktopTransferSession({
       channel.subscribe((subStatus) => {
         if (!mountedRef.current || guardRef.current !== guard) return;
         if (subStatus === 'SUBSCRIBED') {
+          trackQrEvent('qr_session_created', { source: 'desktop_modal' });
           setStatus('waiting');
         } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT') {
-          failSession('Could not connect to temporary Supabase Realtime signaling channel. Check your configuration and network.');
+          failSession(
+            'Could not connect to temporary Supabase Realtime signaling channel. Check your configuration and network.',
+            'signaling_error'
+          );
         }
       });
 
-      // Authoritative local 5-minute countdown and automatic expiry cleanup.
+      // Authoritative rolling 5-minute inactivity countdown and automatic expiry cleanup.
       timerRef.current = window.setInterval(() => {
         if (!mountedRef.current || guardRef.current !== guard) return;
-        const left = guard.expiresAt - Date.now();
+        const left = guard.remainingIdleMs();
         if (left <= 0) {
+          trackQrEvent('qr_file_upload_failed', { reason: 'expired' });
           setRemainingMs(0);
-          teardownConnections(true);
+          teardownConnections(true, 'inactivity');
           setStatus('expired');
-          setErrorMessage('The 5-minute QR transfer session expired. Generate a new QR code to try again.');
+          setErrorMessage('Session closed after 5 minutes of inactivity. Generate a new QR code to try again.');
         } else {
           setRemainingMs(left);
         }
       }, 1000);
     } catch (err) {
       if (!mountedRef.current || guardRef.current !== guard) return;
+      trackQrEvent('qr_file_upload_failed', { reason: 'unknown' });
       teardownConnections(false);
       setStatus('error');
       setErrorMessage(err instanceof Error ? err.message : 'Unable to start mobile upload session.');
     }
   }, [acceptedKinds, multiple, toolLabel, teardownConnections]);
+
+  // Reset the 5-minute inactivity countdown whenever the user interacts on the website.
+  useEffect(() => {
+    const active =
+      status === 'initializing' ||
+      status === 'waiting' ||
+      status === 'connecting' ||
+      status === 'connected' ||
+      status === 'receiving';
+    if (!active) return;
+
+    const handleUserActivity = () => {
+      const guard = guardRef.current;
+      if (!guard || guard.isConsumed) return;
+      if (guard.isExpired()) {
+        trackQrEvent('qr_file_upload_failed', { reason: 'expired' });
+        setRemainingMs(0);
+        teardownConnections(true, 'inactivity');
+        setStatus('expired');
+        setErrorMessage('Session closed after 5 minutes of inactivity. Generate a new QR code to try again.');
+        return;
+      }
+      const now = Date.now();
+      guard.recordActivity(now);
+      const left = guard.remainingIdleMs(now);
+      setRemainingMs(left);
+
+      const dc = dcRef.current;
+      if (dc && dc.readyState === 'open' && now - lastKeepaliveSentRef.current >= 3000) {
+        lastKeepaliveSentRef.current = now;
+        dc.send(JSON.stringify({ type: 'keepalive', remainingMs: left }));
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      const guard = guardRef.current;
+      if (!guard || guard.isConsumed) return;
+      const left = guard.remainingIdleMs();
+      if (left <= 0) {
+        trackQrEvent('qr_file_upload_failed', { reason: 'expired' });
+        setRemainingMs(0);
+        teardownConnections(true, 'inactivity');
+        setStatus('expired');
+        setErrorMessage('Session closed after 5 minutes of inactivity. Generate a new QR code to try again.');
+      } else {
+        setRemainingMs(left);
+      }
+    };
+
+    const detach = attachUserActivityListeners(handleUserActivity);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      detach();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [status, teardownConnections]);
 
   useEffect(() => {
     mountedRef.current = true;

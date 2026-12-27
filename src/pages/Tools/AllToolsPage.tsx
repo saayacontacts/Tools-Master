@@ -78,8 +78,7 @@ export function AllToolsPage() {
             </span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-            Search every live tool by name, category, or use case. Every utility runs directly in
-            your browser with zero sign-up or server uploads.
+            Search tool by name, category, or use case. Zero sign-up or server uploads.
           </p>
         </div>
 
@@ -95,11 +94,11 @@ export function AllToolsPage() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={() => handleCategoryChange('all')}
-            className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+            className={`min-h-[40px] whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
               selectedCategory === 'all'
                 ? 'bg-accent-blue text-white shadow-sm dark:bg-accent-blue'
                 : 'border border-slate-300 bg-white text-navy-900 shadow-xs hover:border-accent-blue/50 hover:bg-blue-50/60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-accent-cyan/50 dark:hover:bg-slate-800'
@@ -112,7 +111,7 @@ export function AllToolsPage() {
               key={category.slug}
               type="button"
               onClick={() => handleCategoryChange(category.slug)}
-              className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+              className={`min-h-[40px] whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                 selectedCategory === category.slug
                   ? 'bg-accent-blue text-white shadow-sm dark:bg-accent-blue'
                   : 'border border-slate-300 bg-white text-navy-900 shadow-xs hover:border-accent-blue/50 hover:bg-blue-50/60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-accent-cyan/50 dark:hover:bg-slate-800'
@@ -144,7 +143,7 @@ export function AllToolsPage() {
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
               aria-pressed={viewMode === 'grid'}
-              className={`rounded-md p-1.5 transition-colors ${
+              className={`flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md p-1.5 transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-navy-900 text-white dark:bg-blue-600'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -157,7 +156,7 @@ export function AllToolsPage() {
               onClick={() => setViewMode('list')}
               aria-label="List view"
               aria-pressed={viewMode === 'list'}
-              className={`rounded-md p-1.5 transition-colors ${
+              className={`flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md p-1.5 transition-colors ${
                 viewMode === 'list'
                   ? 'bg-navy-900 text-white dark:bg-blue-600'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -203,7 +202,7 @@ export function AllToolsPage() {
                 <Link
                   key={tool.slug}
                   to={`/tools/${tool.slug}/`}
-                  className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                  className="flex items-center gap-3 px-3.5 py-3.5 transition-colors hover:bg-slate-50 sm:gap-4 sm:px-5 sm:py-4 dark:hover:bg-slate-800/60"
                 >
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${category.accentBgLight} ${category.accentBgDark} ${category.accentColor}`}

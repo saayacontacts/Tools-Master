@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../components/Breadcrumb/Breadcrumb';
 import { FAQAccordion } from '../../components/FAQ/FAQAccordion';
 import { SEOHead } from '../../components/SEO/SEOHead';
+import { SocialShareBar } from '../../components/SocialShare/SocialShareBar';
 import { ToolCard } from '../../components/ToolCard/ToolCard';
 import { getCategoryBySlug, LIVE_CATEGORIES } from '../../config/categories';
 import { getCanonicalUrl } from '../../config/site';
@@ -21,38 +22,13 @@ export function CategoryPage() {
   const otherCategories = LIVE_CATEGORIES.filter((c) => c.slug !== category.slug).slice(0, 6);
   const Icon = getToolIcon(category.icon);
 
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: category.name,
-      description: category.seoDescription,
-      url: getCanonicalUrl(`/categories/${category.slug}/`),
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: getCanonicalUrl('/') },
-        { '@type': 'ListItem', position: 2, name: 'Categories', item: getCanonicalUrl('/categories/') },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: category.name,
-          item: getCanonicalUrl(`/categories/${category.slug}/`),
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: category.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-      })),
-    },
-  ];
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: category.name,
+    description: category.seoDescription,
+    url: getCanonicalUrl(`/categories/${category.slug}/`),
+  };
 
   return (
     <>
@@ -60,6 +36,7 @@ export function CategoryPage() {
         title={category.seoTitle}
         description={category.seoDescription}
         path={`/categories/${category.slug}/`}
+        ogImageAlt={`${category.name} – Free Online Tools | Tools Master`}
         structuredData={structuredData}
       />
 
@@ -72,22 +49,33 @@ export function CategoryPage() {
           ]}
         />
 
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <span
-            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${category.accentBgLight} ${category.accentBgDark} ${category.accentColor}`}
-          >
-            <Icon className="h-7 w-7" />
-          </span>
-          <div className="max-w-3xl">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white">
-              {category.name}
-            </h1>
-            <p className="mt-2.5 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-              {category.description}
-            </p>
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Client-side privacy architecture
-            </p>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <span
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${category.accentBgLight} ${category.accentBgDark} ${category.accentColor}`}
+            >
+              <Icon className="h-7 w-7" />
+            </span>
+            <div className="max-w-3xl">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white">
+                {category.name}
+              </h1>
+              <p className="mt-2.5 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+                {category.description}
+              </p>
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                Client-side privacy architecture
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center self-start sm:pt-1">
+            <SocialShareBar
+              variant="compact"
+              url={getCanonicalUrl(`/categories/${category.slug}/`)}
+              title={category.seoTitle}
+              description={category.description}
+              heading={`Share ${category.name}`}
+            />
           </div>
         </div>
 
@@ -95,7 +83,7 @@ export function CategoryPage() {
           <h2 className="font-display text-xl font-bold text-navy-900 dark:text-white">
             All {category.name}
           </h2>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {tools.map((tool) => (
               <ToolCard key={tool.slug} tool={tool} showCategory={false} />
             ))}
